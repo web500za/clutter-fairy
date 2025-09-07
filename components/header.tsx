@@ -60,49 +60,48 @@ export const HeroHeader = () => {
                             </ul>
                         </div>
 
-                        {/* Mobile Menu Button */}
-                        <button
-                            onClick={() => setMenuState(!menuState)}
-                            aria-label={menuState == true ? 'Close Menu' : 'Open Menu'}
-                            className="relative z-20 -m-2.5 -mr-4 block cursor-pointer p-2.5 lg:hidden">
-                            <Menu className="in-data-[state=active]:rotate-180 in-data-[state=active]:scale-0 in-data-[state=active]:opacity-0 m-auto size-6 duration-200" />
-                            <X className="in-data-[state=active]:rotate-0 in-data-[state=active]:scale-100 in-data-[state=active]:opacity-100 absolute inset-0 m-auto size-6 -rotate-180 scale-0 opacity-0 duration-200" />
-                        </button>
+                        {/* Mobile Theme Toggle and Menu Button */}
+                        <div className="flex items-center gap-2 lg:hidden">
+                            <AnimatedThemeToggler className="h-9 w-9 p-2 rounded-md hover:bg-accent hover:text-accent-foreground flex items-center justify-center" />
+                            <button
+                                onClick={() => setMenuState(!menuState)}
+                                aria-label={menuState == true ? 'Close Menu' : 'Open Menu'}
+                                className="relative z-20 -m-2.5 block cursor-pointer p-2.5">
+                                <Menu className="in-data-[state=active]:rotate-180 in-data-[state=active]:scale-0 in-data-[state=active]:opacity-0 m-auto size-6 duration-200" />
+                                <X className="in-data-[state=active]:rotate-0 in-data-[state=active]:scale-100 in-data-[state=active]:opacity-100 absolute inset-0 m-auto size-6 -rotate-180 scale-0 opacity-0 duration-200" />
+                            </button>
+                        </div>
+
+                        {/* Desktop Theme Toggle */}
+                        <div className="hidden lg:block">
+                            <AnimatedThemeToggler className="h-9 w-9 p-2 rounded-md hover:bg-accent hover:text-accent-foreground flex items-center justify-center" />
+                        </div>
 
                         <div className={cn("bg-background mb-6 w-full flex-wrap items-center justify-end space-y-8 rounded-3xl border p-6 shadow-2xl shadow-zinc-300/20 md:flex-nowrap lg:m-0 lg:flex lg:w-fit lg:gap-6 lg:space-y-0 lg:border-transparent lg:bg-transparent lg:p-0 lg:shadow-none dark:shadow-none dark:lg:bg-transparent", menuState ? "block" : "hidden")}>
                             <div className="lg:hidden">
-                                <ul className="space-y-6 text-base">
+                                <div className="space-y-3">
                                     {menuItems.map((item, index) => (
-                                        <li key={index}>
-                                            <Link
-                                                href={item.href}
-                                                className="text-muted-foreground hover:text-accent-foreground block duration-150">
+                                        <Button
+                                            key={index}
+                                            asChild
+                                            variant="outline"
+                                            size="lg"
+                                            className="w-full justify-center">
+                                            <Link href={item.href}>
                                                 <span>{item.name}</span>
                                             </Link>
-                                        </li>
+                                        </Button>
                                     ))}
-                                </ul>
-                            </div>
-                            <div className="flex w-full flex-col space-y-3 sm:flex-row sm:gap-3 sm:space-y-0 md:w-fit">
-                                <Button
-                                    asChild
-                                    size="lg"
-                                    className={cn(isScrolled && 'lg:hidden')}>
-                                    <Link href="https://wa.me/27763794670">
-                                        <span>Book Now</span>
-                                    </Link>
-                                </Button>
-                                <Button
-                                    asChild
-                                    size="lg"
-                                    className={cn(isScrolled ? 'lg:inline-flex' : 'hidden')}>
-                                    <Link href="https://wa.me/27763794670">
-                                        <span>Book Now</span>
-                                    </Link>
-                                </Button>
-                                <div className="flex justify-center sm:justify-start">
-                                    <AnimatedThemeToggler className="h-9 w-9 p-2 rounded-md hover:bg-accent hover:text-accent-foreground flex items-center justify-center" />
                                 </div>
+                            </div>
+                            <div className="flex w-full flex-col space-y-3 sm:flex-row sm:gap-3 sm:space-y-0 md:w-fit lg:hidden">
+                                <Button
+                                    asChild
+                                    size="lg">
+                                    <Link href="https://wa.me/27763794670">
+                                        <span>Book Now</span>
+                                    </Link>
+                                </Button>
                             </div>
                         </div>
                     </div>

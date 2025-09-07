@@ -52,7 +52,7 @@ export default function FAQs() {
                                 className="border-dotted">
                                 <AccordionTrigger className="cursor-pointer text-base hover:no-underline">{item.question}</AccordionTrigger>
                                 <AccordionContent>
-                                    <p className="text-base">{item.answer}</p>
+                                    <p className="text-base text-muted-foreground">{item.answer}</p>
                                 </AccordionContent>
                             </AccordionItem>
                         ))}

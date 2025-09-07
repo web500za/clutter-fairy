@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card'
 import { BeforeAfterCarousel } from '@/components/before-after-carousel'
 import { motion } from 'framer-motion'
 import { useInView } from 'framer-motion'
-import { useRef } from 'react'
+import { useRef, useEffect, useState } from 'react'
 
 const transformationPairs = [
     {
@@ -40,7 +40,19 @@ const transformationPairs = [
 
 export default function Features() {
     const ref = useRef(null)
-    const isInView = useInView(ref, { once: true, amount: 0.3 })
+    const [isMobile, setIsMobile] = useState(false)
+    
+    useEffect(() => {
+        const checkMobile = () => {
+            setIsMobile(window.innerWidth < 768)
+        }
+        
+        checkMobile()
+        window.addEventListener('resize', checkMobile)
+        return () => window.removeEventListener('resize', checkMobile)
+    }, [])
+    
+    const isInView = useInView(ref, { once: true, amount: isMobile ? 0.05 : 0.3 })
 
     return (
         <section ref={ref}>

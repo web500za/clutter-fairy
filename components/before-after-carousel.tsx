@@ -2,6 +2,8 @@
 
 import * as React from "react"
 import Image from "next/image"
+import Link from "next/link"
+import { useState, useEffect } from "react"
 import Autoplay from "embla-carousel-autoplay"
 import {
   Carousel,
@@ -22,65 +24,105 @@ interface BeforeAfterCarouselProps {
 }
 
 export function BeforeAfterCarousel({ transformations }: BeforeAfterCarouselProps) {
+  const [isMobile, setIsMobile] = useState(false)
+  const [isClient, setIsClient] = useState(false)
+  const [api, setApi] = useState<any>()
+  const [current, setCurrent] = useState(0)
+  
+  useEffect(() => {
+    setIsClient(true)
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
+
+  useEffect(() => {
+    if (!api) {
+      return
+    }
+
+    setCurrent(api.selectedScrollSnap())
+
+    api.on('select', () => {
+      setCurrent(api.selectedScrollSnap())
+    })
+  }, [api])
+
   const plugin = React.useRef(
     Autoplay({ delay: 5000, stopOnInteraction: true })
   )
 
   return (
     <div className="w-full max-w-6xl mx-auto">
-      <div className="text-center mb-4">
-        <p className="text-xs text-primary md:hidden">(swipe →)</p>
-      </div>
       <Carousel
-        plugins={[plugin.current]}
-        className="w-full"
-        onMouseEnter={plugin.current.stop}
-        onMouseLeave={plugin.current.reset}
-        opts={{
-          align: "start",
-          loop: true,
-        }}
-      >
-      <CarouselContent>
-        {transformations.map((pair, index) => (
-          <CarouselItem key={index} className="basis-full">
-            <div className="p-2">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Before Image */}
-                <div className="relative group">
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
-                    <Image
-                      src={`/before+after/${pair.before}`}
-                      alt={`Before ${pair.title}`}
-                      fill
-                      className="object-cover transition-transform duration-300 group-hover:scale-105 filter grayscale-[50%] brightness-75 contrast-75 saturate-50"
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
-                </div>
+          setApi={setApi}
+          plugins={[plugin.current]}
+          className="w-full mb-6"
+          onMouseEnter={plugin.current.stop}
+          onMouseLeave={plugin.current.reset}
+          opts={{
+            align: "start",
+            loop: true,
+          }}
+        >
+        <CarouselContent>
+          {transformations.map((pair, index) => (
+            <CarouselItem key={index} className="basis-full">
+              <div className="p-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Before Image */}
+                  <Link href="/gallery" className="relative block">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
+                      <Image
+                        src={`/before+after/${pair.before}`}
+                        alt={`Before ${pair.title}`}
+                        fill
+                        className="object-cover filter grayscale-[50%] brightness-75 contrast-75 saturate-50"
+                        sizes="50vw"
+                      />
+                    </div>
+                  </Link>
 
-                {/* After Image */}
-                <div className="relative group">
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
-                    <Image
-                      src={`/before+after/${pair.after}`}
-                      alt={`After ${pair.title}`}
-                      fill
-                      className="object-cover transition-transform duration-300 group-hover:scale-105"
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
+                  {/* After Image */}
+                  <Link href="/gallery" className="relative block">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
+                      <Image
+                        src={`/before+after/${pair.after}`}
+                        alt={`After ${pair.title}`}
+                        fill
+                        className="object-cover"
+                        sizes="50vw"
+                      />
+                    </div>
+                  </Link>
                 </div>
               </div>
-            </div>
-          </CarouselItem>
-        ))}
-      </CarouselContent>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
         <CarouselPrevious className="hidden md:flex -left-12 h-10 w-10 border-muted-foreground/20 bg-background/80 backdrop-blur-sm hover:bg-background" />
         <CarouselNext className="hidden md:flex -right-12 h-10 w-10 border-muted-foreground/20 bg-background/80 backdrop-blur-sm hover:bg-background" />
       </Carousel>
+      
+      {/* Custom Page Indicators */}
+      <div className="flex justify-center items-center mt-4 gap-2">
+        {transformations.map((_, index) => (
+          <button
+            key={index}
+            className={`transition-all duration-300 rounded-full cursor-pointer hover:opacity-80 ${
+              index === current
+                ? 'w-3 h-3 bg-primary shadow-sm'
+                : 'w-2 h-2 bg-gray-400 hover:bg-gray-500'
+            }`}
+            onClick={() => api?.scrollTo(index)}
+            aria-label={`Go to slide ${index + 1}`}
+          />
+        ))}
+      </div>
     </div>
   )
 }

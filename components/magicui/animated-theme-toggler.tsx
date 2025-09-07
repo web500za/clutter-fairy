@@ -24,43 +24,61 @@ export const AnimatedThemeToggler = ({ className }: props) => {
 
     const newTheme = theme === "light" ? "dark" : "light";
 
-    // Check if View Transitions API is supported
-    if (!document.startViewTransition) {
-      // Fallback for browsers that don't support View Transitions
+    // Check if View Transitions API is supported and working
+    if (!document.startViewTransition || !('startViewTransition' in document)) {
+      // Fallback: Simple fade transition using CSS
+      document.documentElement.style.transition = 'background-color 0.3s ease, color 0.3s ease';
       setTheme(newTheme);
       setIsDarkMode(newTheme === "dark");
+      
+      // Clean up the transition after completion
+      setTimeout(() => {
+        document.documentElement.style.transition = '';
+      }, 300);
       return;
     }
 
-    await document.startViewTransition(() => {
-      flushSync(() => {
-        setTheme(newTheme);
-        setIsDarkMode(newTheme === "dark");
-      });
-    }).ready;
+    try {
+      await document.startViewTransition(() => {
+        flushSync(() => {
+          setTheme(newTheme);
+          setIsDarkMode(newTheme === "dark");
+        });
+      }).ready;
 
-    const { top, left, width, height } =
-      buttonRef.current.getBoundingClientRect();
-    const y = top + height / 2;
-    const x = left + width / 2;
+      const { top, left, width, height } =
+        buttonRef.current.getBoundingClientRect();
+      const y = top + height / 2;
+      const x = left + width / 2;
 
-    const right = window.innerWidth - left;
-    const bottom = window.innerHeight - top;
-    const maxRad = Math.hypot(Math.max(left, right), Math.max(top, bottom));
+      const right = window.innerWidth - left;
+      const bottom = window.innerHeight - top;
+      const maxRad = Math.hypot(Math.max(left, right), Math.max(top, bottom));
 
-    document.documentElement.animate(
-      {
-        clipPath: [
-          `circle(0px at ${x}px ${y}px)`,
-          `circle(${maxRad}px at ${x}px ${y}px)`,
-        ],
-      },
-      {
-        duration: 700,
-        easing: "ease-in-out",
-        pseudoElement: "::view-transition-new(root)",
-      },
-    );
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${maxRad}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 700,
+          easing: "ease-in-out",
+          pseudoElement: "::view-transition-new(root)",
+        },
+      );
+    } catch (error) {
+      // If View Transitions fails, fall back to simple transition
+      console.log('View Transitions not supported, using fallback');
+      document.documentElement.style.transition = 'background-color 0.3s ease, color 0.3s ease';
+      setTheme(newTheme);
+      setIsDarkMode(newTheme === "dark");
+      
+      setTimeout(() => {
+        document.documentElement.style.transition = '';
+      }, 300);
+    }
   };
   return (
     <button ref={buttonRef} onClick={changeTheme} className={cn(className)}>
